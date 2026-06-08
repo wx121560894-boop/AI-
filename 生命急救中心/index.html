@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生命线急救中心 - 争分夺秒 守护生命</title>
+<style>
+  :root {
+    --primary: #0B7B94;
+    --primary-dark: #0C5E72;
+    --primary-light: #5ECFD9;
+    --accent: #3D8B6E;
+    --accent-light: #6DBF9A;
+    --emergency: #C53030;
+    --emergency-dark: #9B2020;
+    --text: #1A2E3A;
+    --text-muted: #4B5E6B;
+    --glass-bg: rgba(243,247,248,0.55);
+    --glass-bg-hover: rgba(243,247,248,0.78);
+    --glass-border: rgba(200,210,215,0.45);
+    --glass-border-hover: rgba(180,195,200,0.6);
+    --blur: 15px;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(15,60,75,0.06);
+    --shadow-hover: 0 12px 40px rgba(15,60,75,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    color: var(--text);
+    background: linear-gradient(165deg, #EAF0F4 0%, #EDF2F5 30%, #E8EEF2 60%, #ECF1EF 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 动态背景光斑 */
+  .bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+  .bg-orb-1 { width: 600px; height: 600px; background: #7FB8C8; top: -200px; right: -150px; animation: float1 18s ease-in-out infinite; }
+  .bg-orb-2 { width: 500px; height: 500px; background: #9CC4B2; bottom: -150px; left: -100px; animation: float2 22s ease-in-out infinite; }
+  .bg-orb-3 { width: 350px; height: 350px; background: #8FB8C4; top: 50%; left: 45%; animation: float3 20s ease-in-out infinite; }
+
+  @keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(-40px,30px) scale(1.05); } 66% { transform: translate(20px,-20px) scale(0.95); } }
+  @keyframes float2 { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-25px) scale(1.08); } 66% { transform: translate(-25px,15px) scale(0.93); } }
+  @keyframes float3 { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(-20px,-30px) scale(0.96); } 66% { transform: translate(25px,20px) scale(1.04); } }
+
+  /* 导航栏 - 毛玻璃 */
+  .navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(240,244,246,0.62);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 0 24px;
+  }
+  .navbar-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 20px; font-weight: 700; color: var(--primary-dark);
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px;
+  }
+  .nav-links { display: flex; align-items: center; gap: 8px; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--text-muted); font-weight: 500;
+    padding: 8px 16px; border-radius: 8px; transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--primary-dark); background: rgba(8,145,178,0.08); }
+  .btn { padding: 10px 24px; border-radius: 10px; font-weight: 600; font-size: 14px; text-decoration: none; border: none; cursor: pointer; transition: all 0.25s; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(8,145,178,0.35); }
+  .btn-emergency, a.btn-emergency, .nav-links a.btn-emergency { background: var(--emergency); color: #FFFFFF; font-weight: 700; animation: pulse-emergency 2s ease-in-out infinite; }
+  .btn-emergency:hover, a.btn-emergency:hover { background: var(--emergency-dark); color: #FFFFFF; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(197,48,48,0.4); }
+  .btn-outline { background: var(--glass-bg); color: var(--primary-dark); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
+  .btn-outline:hover { background: var(--glass-bg-hover); border-color: var(--glass-border-hover); transform: translateY(-1px); }
+  .btn-lg { padding: 14px 32px; font-size: 16px; border-radius: 12px; }
+  @keyframes pulse-emergency { 0%,100% { box-shadow: 0 0 0 0 rgba(197,48,48,0.4); } 50% { box-shadow: 0 0 0 12px rgba(197,48,48,0); } }
+
+  /* Hero Banner */
+  .hero-wrapper {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(170deg, #D8E8EE 0%, #DFEDF0 25%, #DDEAE8 50%, #DBE8EC 75%, #DAE6E2 100%);
+  }
+  .hero-banner {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .hero-banner-pattern {
+    position: absolute;
+    inset: -50%;
+    background:
+      radial-gradient(circle at 18% 35%, rgba(11,123,148,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 82% 25%, rgba(61,139,110,0.05) 0%, transparent 45%),
+      radial-gradient(circle at 75% 65%, rgba(94,207,217,0.06) 0%, transparent 40%),
+      radial-gradient(circle at 25% 70%, rgba(11,123,148,0.04) 0%, transparent 35%),
+      radial-gradient(circle at 50% 15%, rgba(255,255,255,0.15) 0%, transparent 30%);
+  }
+  /* 医疗十字 SVG */
+  .hero-banner svg {
+    position: absolute;
+    opacity: 0.06;
+  }
+  .banner-cross-1 { top: 8%; left: 5%; width: 120px; height: 120px; transform: rotate(15deg); }
+  .banner-cross-2 { top: 20%; right: 8%; width: 80px; height: 80px; transform: rotate(-10deg); }
+  .banner-cross-3 { bottom: 15%; left: 12%; width: 100px; height: 100px; transform: rotate(25deg); }
+  .banner-cross-4 { top: 55%; right: 15%; width: 60px; height: 60px; transform: rotate(-20deg); }
+  .banner-ring { top: 40%; left: 55%; width: 180px; height: 180px; }
+  .banner-ring circle { fill: none; stroke: rgba(11,123,148,0.12); stroke-width: 1.5; }
+  .banner-heartbeat { bottom: 25%; left: 50%; width: 200px; height: 60px; }
+  .banner-heartbeat polyline { fill: none; stroke: rgba(197,48,48,0.08); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hero {
+    padding: 160px 24px 100px; text-align: center; position: relative;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .hero-badge {
+    display: inline-block; padding: 6px 16px; border-radius: 20px;
+    background: rgba(240,244,246,0.55); backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    font-size: 13px; font-weight: 600; color: #3D8B6E;
+    margin-bottom: 24px; letter-spacing: 0.5px;
+  }
+  .hero-badge::before { content: "🟢"; margin-right: 6px; font-size: 10px; }
+  .hero h1 {
+    font-size: clamp(36px, 6vw, 64px); font-weight: 800;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, #0E7490 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.15; margin-bottom: 20px; letter-spacing: -1px;
+  }
+  .hero p {
+    font-size: 18px; color: var(--text-muted); max-width: 580px;
+    margin: 0 auto 36px; line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  /* 通用 Section */
+  .section { padding: 80px 24px; max-width: 1200px; margin: 0 auto; }
+  .section-header { text-align: center; margin-bottom: 56px; }
+  .section-label {
+    display: inline-block; padding: 4px 14px; border-radius: 20px;
+    background: rgba(240,244,246,0.55); backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    font-size: 13px; font-weight: 700; color: #067285;
+    text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px;
+  }
+  .section-header h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; color: var(--primary-dark); margin-bottom: 12px; }
+  .section-header p { color: var(--text-muted); font-size: 16px; }
+
+  /* 毛玻璃卡片 */
+  .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 32px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .glass-card:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--glass-border-hover);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+  }
+  .glass-card:hover::before { opacity: 1; }
+  .glass-card .icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; margin-bottom: 18px;
+  }
+  .glass-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--primary-dark); }
+  .glass-card p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+  /* 网格 */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+
+  /* 统计数字 */
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    margin-top: 60px;
+  }
+  .stat-item { text-align: center; padding: 28px; }
+  .stat-number {
+    font-size: 40px; font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+  /* 急诊知识卡片 */
+  .guide-card {
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .guide-step {
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .guide-step-num {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+  }
+
+  /* 页脚 */
+  .footer {
+    background: rgba(240,244,246,0.35);
+    backdrop-filter: blur(var(--blur));
+    border-top: 1px solid var(--glass-border);
+    padding: 48px 24px 24px; text-align: center;
+  }
+  .footer-inner { max-width: 1200px; margin: 0 auto; }
+  .footer-info { color: var(--text-muted); font-size: 14px; line-height: 1.8; }
+  .footer-call {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 24px; font-weight: 700; color: var(--emergency);
+    margin: 16px 0;
+  }
+
+  /* 响应式 */
+  @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .stats { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 768px) {
+    .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .nav-links .btn { display: none; }
+    .navbar-inner { height: 56px; }
+    .hero { padding: 120px 20px 60px; }
+    .section { padding: 48px 20px; }
+    .hero h1 { font-size: 32px; }
+    .hero p { font-size: 15px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bg-orb, .btn-emergency { animation: none; }
+    .glass-card { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 动态背景 -->
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="#" class="logo">
+      <span class="logo-icon">✚</span>
+      生命线急救中心
+    </a>
+    <ul class="nav-links">
+      <li><a href="#services">服务科室</a></li>
+      <li><a href="#about">关于我们</a></li>
+      <li><a href="#guide">急救指南</a></li>
+      <li><a href="#contact">联系我们</a></li>
+      <li><a href="tel:120" class="btn btn-emergency">🚑 急诊通道</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero-wrapper">
+  <div class="hero-banner">
+    <div class="hero-banner-pattern"></div>
+    <svg class="banner-cross-1" viewBox="0 0 100 100"><rect x="38" y="0" width="24" height="100" rx="4" fill="var(--primary)"/><rect x="0" y="38" width="100" height="24" rx="4" fill="var(--primary)"/></svg>
+    <svg class="banner-cross-2" viewBox="0 0 100 100"><rect x="38" y="0" width="24" height="100" rx="4" fill="var(--accent)"/><rect x="0" y="38" width="100" height="24" rx="4" fill="var(--accent)"/></svg>
+    <svg class="banner-cross-3" viewBox="0 0 100 100"><rect x="38" y="0" width="24" height="100" rx="4" fill="var(--primary)"/><rect x="0" y="38" width="100" height="24" rx="4" fill="var(--primary)"/></svg>
+    <svg class="banner-cross-4" viewBox="0 0 100 100"><rect x="38" y="0" width="24" height="100" rx="4" fill="var(--accent)"/><rect x="0" y="38" width="100" height="24" rx="4" fill="var(--accent)"/></svg>
+    <svg class="banner-ring" viewBox="0 0 180 180"><circle cx="90" cy="90" r="80"/><circle cx="90" cy="90" r="55"/></svg>
+    <svg class="banner-heartbeat" viewBox="0 0 200 60"><polyline points="0,30 15,30 25,5 40,55 55,30 200,30"/></svg>
+  </div>
+  <div class="hero">
+  <div class="hero-badge">24小时全天候急救服务</div>
+  <h1>争分夺秒<br>守护生命</h1>
+  <p>三甲医院专家团队，国际先进急救设备，为您和家人的健康保驾护航。每一次呼叫，都是我们对生命的承诺。</p>
+  <div class="hero-actions">
+    <a href="#" class="btn btn-primary btn-lg">📅 在线预约挂号</a>
+    <a href="tel:120" class="btn btn-emergency btn-lg">📞 紧急呼救 120</a>
+  </div>
+  </div>
+</section>
+
+<!-- 数据统计 -->
+<div class="section" style="padding-top:0; padding-bottom:0;">
+  <div class="stats">
+    <div class="stat-item glass-card">
+      <div class="stat-number">15,000+</div>
+      <div class="stat-label">年均急救出车次数</div>
+    </div>
+    <div class="stat-item glass-card">
+      <div class="stat-number">98.6%</div>
+      <div class="stat-label">抢救成功率</div>
+    </div>
+    <div class="stat-item glass-card">
+      <div class="stat-number">24H</div>
+      <div class="stat-label">全天候待命</div>
+    </div>
+  </div>
+</div>
+
+<!-- 服务科室 -->
+<section class="section" id="services">
+  <div class="section-header">
+    <span class="section-label">服务科室</span>
+    <h2>全方位急救医疗服务</h2>
+    <p>覆盖各类急危重症，专业团队快速响应</p>
+  </div>
+  <div class="grid-4">
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(220,38,38,0.1);color:#DC2626;">🏥</div>
+      <h3>急诊科</h3>
+      <p>心脏骤停、中毒、休克等急危重症，绿色通道直达抢救室。</p>
+    </div>
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(8,145,178,0.1);color:#0891B2;">🫀</div>
+      <h3>心血管内科</h3>
+      <p>急性心梗、心律失常介入治疗，胸痛中心快速救治。</p>
+    </div>
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(5,150,105,0.1);color:#059669;">🧠</div>
+      <h3>神经外科</h3>
+      <p>脑卒中、颅脑外伤急救，24小时溶栓取栓绿色通道。</p>
+    </div>
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(139,92,246,0.1);color:#8B5CF6;">🦴</div>
+      <h3>骨科创伤</h3>
+      <p>骨折、关节脱位、脊柱损伤的急诊处理和手术治疗。</p>
+    </div>
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(245,158,11,0.1);color:#F59E0B;">👶</div>
+      <h3>儿科急诊</h3>
+      <p>儿童高热惊厥、哮喘发作、意外伤害的专业儿科急救。</p>
+    </div>
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(236,72,153,0.1);color:#EC4899;">🤰</div>
+      <h3>妇产科急诊</h3>
+      <p>急产、宫外孕、产后出血等产科急症的快速处理。</p>
+    </div>
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(14,165,233,0.1);color:#0EA5E9;">🔬</div>
+      <h3>重症医学科</h3>
+      <p>多器官功能衰竭、严重感染、重大术后监护的ICU支持。</p>
+    </div>
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(168,85,247,0.1);color:#A855F7;">🏠</div>
+      <h3>家庭医生</h3>
+      <p>慢性病管理、健康咨询、上门诊疗，全方位家庭健康守护。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 为什么选择我们 -->
+<section class="section" id="about">
+  <div class="section-header">
+    <span class="section-label">为什么选择我们</span>
+    <h2>值得信赖的生命守护者</h2>
+    <p>因为我们知道，每一秒都至关重要</p>
+  </div>
+  <div class="grid-3">
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(220,38,38,0.1);color:#DC2626;">⚡</div>
+      <h3>极速响应</h3>
+      <p>接到呼救后 3 分钟内出车，市区 15 分钟内到达现场。GPS 实时定位，最优路线规划。</p>
+    </div>
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(8,145,178,0.1);color:#0891B2;">👨‍⚕️</div>
+      <h3>三甲专家团队</h3>
+      <p>主任医师带队的急救团队，平均从业经验 15 年以上，定期国际学术交流培训。</p>
+    </div>
+    <div class="glass-card">
+      <div class="icon" style="background:rgba(5,150,105,0.1);color:#059669;">💎</div>
+      <h3>国际先进设备</h3>
+      <p>车载 CT、ECMO、便携超声等先进设备，救护车即移动ICU，院前院内无缝衔接。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 急救指南 -->
+<section class="section" id="guide">
+  <div class="section-header">
+    <span class="section-label">急救指南</span>
+    <h2>关键时刻能救命的知识</h2>
+    <p>学习基本急救技能，在专业救援到达前争取宝贵时间</p>
+  </div>
+  <div class="grid-3">
+    <div class="glass-card guide-card">
+      <h3>🫀 心肺复苏 (CPR)</h3>
+      <div class="guide-step">
+        <span class="guide-step-num">1</span>
+        <span>确认现场安全，检查患者意识和呼吸</span>
+      </div>
+      <div class="guide-step">
+        <span class="guide-step-num">2</span>
+        <span>拨打 120，同时开始胸外按压（100-120次/分钟）</span>
+      </div>
+      <div class="guide-step">
+        <span class="guide-step-num">3</span>
+        <span>按压深度 5-6cm，30次按压配合 2次人工呼吸</span>
+      </div>
+      <div class="guide-step">
+        <span class="guide-step-num">4</span>
+        <span>持续进行，直到专业救援到达或患者恢复意识</span>
+      </div>
+    </div>
+    <div class="glass-card guide-card">
+      <h3>🧠 中风识别 (FAST)</h3>
+      <div class="guide-step">
+        <span class="guide-step-num">F</span>
+        <span><strong>Face 面部：</strong>微笑时一侧嘴角歪斜？</span>
+      </div>
+      <div class="guide-step">
+        <span class="guide-step-num">A</span>
+        <span><strong>Arm 手臂：</strong>双手平举时一侧无力下垂？</span>
+      </div>
+      <div class="guide-step">
+        <span class="guide-step-num">S</span>
+        <span><strong>Speech 语言：</strong>说话含糊不清或无法说话？</span>
+      </div>
+      <div class="guide-step">
+        <span class="guide-step-num">T</span>
+        <span><strong>Time 时间：</strong>出现任一症状，立即拨打 120！</span>
+      </div>
+    </div>
+    <div class="glass-card guide-card">
+      <h3>🩹 创伤急救</h3>
+      <div class="guide-step">
+        <span class="guide-step-num">1</span>
+        <span><strong>止血：</strong>用干净纱布或布料直接压迫伤口</span>
+      </div>
+      <div class="guide-step">
+        <span class="guide-step-num">2</span>
+        <span><strong>固定：</strong>怀疑骨折时用夹板或硬物固定伤处</span>
+      </div>
+      <div class="guide-step">
+        <span class="guide-step-num">3</span>
+        <span><strong>烧伤：</strong>流动冷水冲洗至少 10 分钟，不要涂牙膏/酱油</span>
+      </div>
+      <div class="guide-step">
+        <span class="guide-step-num">4</span>
+        <span><strong>不要：</strong>不要随意移动重伤患者，等待专业救援</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer class="footer" id="contact">
+  <div class="footer-inner">
+    <a href="#" class="logo" style="justify-content:center;margin-bottom:16px;">
+      <span class="logo-icon">✚</span>
+      生命线急救中心
+    </a>
+    <div class="footer-call">📞 急救电话：120</div>
+    <div class="footer-info">
+      地址：XX市XX区急救路100号 &nbsp;|&nbsp; 24小时急诊热线：010-XXXX-XXXX<br>
+      门诊时间：周一至周日 8:00 - 17:30 &nbsp;|&nbsp; 急诊：24小时开放
+    </div>
+    <p style="color:var(--text-muted);font-size:12px;margin-top:24px;">© 2026 生命线急救中心. 本站仅供展示，如有急救需求请立即拨打120。</p>
+  </div>
+</footer>
+
+</body>
+</html>

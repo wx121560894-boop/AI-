@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宝宝英语启蒙乐园</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard', 'Marker Felt', sans-serif;
+            background: linear-gradient(135deg, #FFE4E1 0%, #E6E6FA 50%, #E0FFE0 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 25px 75px rgba(0, 0, 0, 0.15), inset 0 0 30px rgba(255,255,255,0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,182,193,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FF69B4 0%, #FF1493 50%, #C71585 100%);
+            padding: 25px 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .header::after {
+            content: '🌈';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .header::before {
+            content: '⭐';
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            font-size: 20px;
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700, #FFA500);
+            border-radius: 4px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .question-area {
+            padding: 20px;
+            min-height: 320px;
+            position: relative;
+        }
+
+        .category-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .category-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #FFB6C1, #FF69B4);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .question-icon {
+            font-size: 28px;
+            animation: bounce 1.5s ease-in-out infinite;
+        }
+
+        .question-text {
+            font-size: 22px;
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .audio-button {
+            display: block;
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #00CED1, #20B2AA);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0, 206, 209, 0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .audio-button:hover {
+            transform: scale(1.15);
+            box-shadow: 0 12px 35px rgba(0, 206, 209, 0.7);
+        }
+
+        .audio-button:active {
+            transform: scale(0.9);
+        }
+
+        .audio-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+
+        .audio-button:hover::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .audio-button.small {
+            width: 50px;
+            height: 50px;
+            font-size: 22px;
+            margin-top: 10px;
+        }
+
+        .audio-button.small:hover::before {
+            width: 60px;
+            height: 60px;
+        }
+
+        .image-area {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .main-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 160px;
+        }
+
+        .emoji-display {
+            font-size: 120px;
+            animation: bounce 1s infinite;
+        }
+
+        .color-display {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        .number-display {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-image {
+            max-width: 180px;
+            max-height: 180px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .main-image:hover {
+            transform: scale(1.05);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .option-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 10px;
+            background: linear-gradient(135deg, #FFFFFF, #FFF5FF);
+            border: 2px solid #E8E8FF;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            height: 130px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .option-btn:hover::before {
+            left: 100%;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: #FF69B4;
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.25);
+        }
+
+        .option-btn.selected {
+            background: #FFF0F5;
+            border-color: #FF69B4;
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #E8F8E8, #D4F4D4);
+            border-color: #32CD32;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #FFE4E1, #FFC0CB);
+            border-color: #FF6B6B;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .option-display {
+            width: 75px;
+            height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .option-emoji {
+            font-size: 50px;
+        }
+
+        .option-color {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .option-number {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .option-image {
+            width: 75px;
+            height: 75px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, #F0F0F0, #E8E8E8);
+        }
+
+        .option-image[src=""] {
+            background: linear-gradient(135deg, #FFE4E1, #FFC0CB);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FF6B6B;
+            font-size: 24px;
+        }
+
+        .option-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .option-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .option-label {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #FF69B4, #FFB6C1);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option-word {
+            font-size: 14px;
+            color: #333;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .option-audio {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .option-audio:hover {
+            transform: scale(1.15);
+        }
+
+        .feedback-area {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 18px;
+            text-align: center;
+            font-size: 18px;
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .feedback-correct {
+            background: linear-gradient(135deg, #90EE90, #98FB98);
+            color: #155724;
+            box-shadow: 0 8px 25px rgba(144, 238, 144, 0.4);
+        }
+
+        .feedback-wrong {
+            background: linear-gradient(135deg, #FFB6C1, #FFC0CB);
+            color: #721c24;
+            box-shadow: 0 8px 25px rgba(255, 182, 193, 0.4);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 15px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .nav-btn.primary {
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.5);
+        }
+
+        .nav-btn.primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.7);
+        }
+
+        .nav-btn.secondary {
+            background: linear-gradient(135deg, #DCDCDC, #C0C0C0);
+            color: #555;
+        }
+
+        .nav-btn.secondary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .stats-bar {
+            background: linear-gradient(135deg, #F8F8FF, #F0F0FF);
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-around;
+            border-top: 2px solid #E8E8FF;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #888;
+            margin-top: 3px;
+        }
+
+        .finish-screen, .start-screen {
+            padding: 45px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .finish-icon, .start-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .finish-title, .start-title {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .finish-subtitle, .start-subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .finish-score {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .finish-score strong {
+            font-size: 32px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .star-rating {
+            font-size: 40px;
+            margin-bottom: 20px;
+            letter-spacing: 8px;
+        }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #FF69B4;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        .trophy-icon {
+            display: inline-block;
+            animation: trophyBounce 1s ease infinite;
+        }
+
+        @keyframes trophyBounce {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .clapping-hands {
+            animation: clap 0.5s ease infinite;
+        }
+
+        @keyframes clap {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        @media (max-width: 420px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .question-text {
+                font-size: 20px;
+            }
+
+            .audio-button {
+                width: 75px;
+                height: 75px;
+                font-size: 32px;
+            }
+
+            .main-image {
+                max-width: 150px;
+                max-height: 150px;
+            }
+
+            .option-btn img {
+                width: 45px;
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>宝宝英语启蒙乐园</h1>
+            <p>2-3岁英语基础启蒙</p>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+
+        <div class="question-area" id="questionArea">
+            <!-- 题目内容将动态生成 -->
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="currentNum">1</div>
+                <div class="stat-label">当前题</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="correctNum">0</div>
+                <div class="stat-label">答对</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="wrongNum">0</div>
+                <div class="stat-label">答错</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let questions = [];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let selectedAnswer = null;
+        let isAnswered = false;
+        let audioContext = null;
+        let correctAnswerIndex = 0;
+
+        async function loadQuestions() {
+            try {
+                const response = await fetch('english-learning-system.json');
+                const data = await response.json();
+                questions = data.questions;
+                showStartScreen();
+            } catch (error) {
+                console.error('加载题目失败:', error);
+                document.getElementById('questionArea').innerHTML = 
+                    '<p style="text-align: center; color: #999; padding: 40px;">加载失败，请检查网络连接</p>';
+            }
+        }
+
+        function showStartScreen() {
+            const html = `
+                <div class="start-screen">
+                    <div class="start-icon">🎵</div>
+                    <h2 class="start-title">宝宝英语启蒙乐园</h2>
+                    <p class="start-subtitle">和小动物一起学英语吧！</p>
+                    <button class="nav-btn primary" onclick="initAudioAndStart()">开始学习 🚀</button>
+                </div>
+            `;
+            document.getElementById('questionArea').innerHTML = html;
+        }
+
+        function initAudioAndStart() {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            currentIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            document.getElementById('correctNum').textContent = '0';
+            document.getElementById('wrongNum').textContent = '0';
+            showQuestion();
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function showQuestion() {
+            if (currentIndex >= questions.length) {
+                showFinishScreen();
+                return;
+            }
+
+            const q = questions[currentIndex];
+            selectedAnswer = null;
+            isAnswered = false;
+
+            document.getElementById('progress').style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+            document.getElementById('currentNum').textContent = currentIndex + 1;
+
+            let shuffledOptions = shuffleArray(q.options);
+            correctAnswerIndex = shuffledOptions.findIndex(opt => {
+                return opt.word === q.word;
+            });
+
+            let questionIcon = '';
+            if (q.type === '听声认物') {
+                questionIcon = '🎧';
+            } else if (q.type === '看图选词') {
+                questionIcon = '👀';
+            }
+            
+            let html = `
+                <div class="category-row">
+                    <span class="category-tag">${getCategoryIcon(q.category)} ${q.category}</span>
+                    <span class="question-icon">${questionIcon}</span>
+                </div>
+                <p class="question-text">${q.question}</p>
+                <button class="audio-button" onclick="playWord('${q.word}')">🔊</button>
+            `;
+
+            if (q.type !== '听声认物') {
+                html += `
+                    <div class="image-area">
+                        <div class="main-display">
+                            ${q.emoji ? `<span class="emoji-display">${q.emoji}</span>` : ''}
+                            ${q.color ? `<div class="color-display" style="background-color: ${q.color};"></div>` : ''}
+                            ${q.number ? `<div class="number-display" style="background-color: ${q.bgcolor}; color: white;">${q.number}</div>` : ''}
+                            ${q.image ? `<img src="${q.image}" alt="图片" class="main-image" />` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (q.type === '跟读模仿') {
+                html += `
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <span style="font-size: 32px; font-weight: bold; color: #FF69B4;">${q.word}</span>
+                        <button class="audio-button small" onclick="playWord('${q.word}')">🔊</button>
+                    </div>
+                    <div class="nav-buttons">
+                        <button class="nav-btn secondary" onclick="prevQuestion()" ${currentIndex === 0 ? 'disabled' : ''}>⬅️</button>
+                        <button class="nav-btn primary" onclick="markAsAnswered(true)">👍 会读啦</button>
+                    </div>
+                `;
+            } else {
+                html += '<div class="options-grid">';
+                shuffledOptions.forEach((opt, index) => {
+                    const optionLabel = ['A', 'B', 'C'][index];
+                    html += `
+                        <button class="option-btn" onclick="selectOption(${index})">
+                            <div class="option-display">
+                                ${opt.emoji ? `<span class="option-emoji">${opt.emoji}</span>` : ''}
+                                ${opt.color ? `<div class="option-color" style="background-color: ${opt.color};"></div>` : ''}
+                                ${opt.number ? `<div class="option-number" style="background-color: ${opt.bgcolor}; color: white;">${opt.number}</div>` : ''}
+                                ${opt.image ? `<img src="${opt.image}" alt="${opt.text}" class="option-image" />` : ''}
+                            </div>
+                            <div class="option-info">
+                                <div class="option-row">
+                                    <span class="option-label">${optionLabel}</span>
+                                    <span class="option-word">${opt.word || opt.text}</span>
+                                    <button class="option-audio" onclick="event.stopPropagation(); playWord('${opt.word || opt.text}')">🔊</button>
+                                </div>
+                            </div>
+                        </button>
+                    `;
+                });
+                html += '</div>';
+
+                html += `
+                    <div class="nav-buttons">
+                        <button class="nav-btn secondary" onclick="prevQuestion()" ${currentIndex === 0 ? 'disabled' : ''}>⬅️</button>
+                        <button class="nav-btn primary" id="nextBtn" onclick="nextQuestion()" disabled>➡️ 下一题</button>
+                    </div>
+                `;
+            }
+
+            document.getElementById('questionArea').innerHTML = html;
+        }
+
+        function getCategoryIcon(category) {
+            const iconMap = {
+                '可爱动物': '🐾',
+                '美味水果': '🍎',
+                '彩虹颜色': '🌈',
+                '小小数字': '🔢',
+                '日常物品': '🎒'
+            };
+            return iconMap[category] || '📚';
+        }
+
+        function getCorrectAnswerText(q) {
+            const wordMap = {
+                'dog': '小狗', 'cat': '小猫', 'bird': '小鸟', 'fish': '小鱼', 'chick': '小鸡',
+                'apple': '苹果', 'banana': '香蕉', 'orange': '橙子', 'grape': '葡萄', 'watermelon': '西瓜',
+                'red': '红色', 'blue': '蓝色', 'yellow': '黄色', 'green': '绿色', 'purple': '紫色', 'pink': '粉色',
+                'one': '1', 'two': '2', 'three': '3', 'four': '4', 'five': '5',
+                'ball': '球', 'book': '书', 'car': '汽车', 'cup': '杯子', 'plane': '飞机', 'train': '火车'
+            };
+            return wordMap[q.word] || q.word;
+        }
+
+        function selectOption(index) {
+            if (isAnswered) return;
+
+            isAnswered = true;
+            selectedAnswer = index;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                btn.style.pointerEvents = 'none';
+            });
+
+            const isCorrect = index === correctAnswerIndex;
+            buttons.forEach((btn, i) => {
+                if (i === correctAnswerIndex) {
+                    btn.classList.add('correct');
+                } else if (i === index) {
+                    btn.classList.add('wrong');
+                }
+            });
+
+            const q = questions[currentIndex];
+            const feedbackClass = isCorrect ? 'feedback-correct' : 'feedback-wrong';
+            const feedbackText = isCorrect ? q.feedback.correct : q.feedback.wrong;
+            
+            const feedbackHtml = `<div class="feedback-area ${feedbackClass}">${feedbackText}</div>`;
+            document.querySelector('.options-grid').insertAdjacentHTML('afterend', feedbackHtml);
+
+            if (isCorrect) {
+                correctCount++;
+                document.getElementById('correctNum').textContent = correctCount;
+            } else {
+                wrongCount++;
+                document.getElementById('wrongNum').textContent = wrongCount;
+            }
+
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function markAsAnswered(isCorrect) {
+            const q = questions[currentIndex];
+            
+            const feedbackClass = isCorrect ? 'feedback-correct' : 'feedback-wrong';
+            const feedbackText = isCorrect ? q.feedback.correct : q.feedback.wrong;
+            
+            const html = `
+                <div class="feedback-area ${feedbackClass}" style="margin-top: 0;">${feedbackText}</div>
+                <div class="nav-buttons">
+                    <button class="nav-btn secondary" onclick="prevQuestion()" ${currentIndex === 0 ? 'disabled' : ''}>上一题</button>
+                    <button class="nav-btn primary" onclick="nextQuestion()">下一题</button>
+                </div>
+            `;
+            document.querySelector('.nav-buttons').insertAdjacentHTML('beforebegin', html);
+            document.querySelector('.nav-buttons').remove();
+
+            if (isCorrect) {
+                correctCount++;
+                document.getElementById('correctNum').textContent = correctCount;
+            } else {
+                wrongCount++;
+                document.getElementById('wrongNum').textContent = wrongCount;
+            }
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            showQuestion();
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                showQuestion();
+            }
+        }
+
+        function showFinishScreen() {
+            const score = Math.round((correctCount / questions.length) * 100);
+            let emoji = '🎉';
+            let message = '太棒了！';
+            let stars = '';
+            
+            if (score >= 90) {
+                emoji = '🏆';
+                message = '超级棒！你是英语小天才！';
+                stars = '⭐⭐⭐';
+            } else if (score >= 70) {
+                emoji = '🌟';
+                message = '做得很好！继续加油！';
+                stars = '⭐⭐';
+            } else if (score >= 50) {
+                emoji = '💪';
+                message = '不错哦！多多练习会更好！';
+                stars = '⭐';
+            } else {
+                emoji = '📚';
+                message = '加油！多听多说就会进步！';
+                stars = '';
+            }
+
+            createConfetti();
+
+            const html = `
+                <div class="finish-screen">
+                    <div class="finish-icon">${emoji}</div>
+                    <div class="star-rating">${stars}</div>
+                    <h2 class="finish-title">${message}</h2>
+                    <p class="finish-score">本次得分：<strong>${score}分</strong></p>
+                    <p style="color: #666; margin-bottom: 30px;">答对 ${correctCount} 题，答错 ${wrongCount} 题</p>
+                    <button class="nav-btn primary" onclick="initAudioAndStart()">再玩一次 🔄</button>
+                </div>
+            `;
+
+            document.getElementById('questionArea').innerHTML = html;
+        }
+
+        function createConfetti() {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = ['#FF69B4', '#FFD700', '#00CED1', '#FF6347', '#9370DB'][Math.floor(Math.random() * 5)];
+                confetti.style.animationDuration = (3 + Math.random() * 3) + 's';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                celebration.appendChild(confetti);
+            }
+            
+            document.body.appendChild(celebration);
+            
+            setTimeout(() => {
+                celebration.remove();
+            }, 6000);
+        }
+
+        function playWord(word) {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            
+            if ('speechSynthesis' in window && word) {
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.75;
+                utterance.pitch = 1.1;
+                utterance.volume = 1;
+                
+                utterance.onend = () => {
+                    console.log('语音合成完成');
+                };
+                
+                utterance.onerror = (event) => {
+                    console.error('语音合成失败:', event.error);
+                };
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadQuestions);
+    </script>
+</body>
+</html>

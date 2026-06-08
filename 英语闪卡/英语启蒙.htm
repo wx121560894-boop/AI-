@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>宝宝英语启蒙游乐园</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            background: linear-gradient(180deg, #fffbeb 0%, #ffedd5 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        #app {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 400px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 12px;
+            padding-bottom: 32px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            z-index: 10;
+        }
+        #screen-home {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 0;
+        }
+        .bubble { text-align: center; }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce { animation: bounce 1s ease-in-out infinite; }
+        .btn-mode {
+            width: 100%;
+            border-radius: 24px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-bottom: 16px;
+        }
+        .btn-mode:active { transform: translateY(4px); }
+        .btn-teal {
+            background: linear-gradient(90deg, #2dd4bf 0%, #10b981 100%);
+            border-bottom: 6px solid #059669;
+            color: white;
+        }
+        .btn-pink {
+            background: linear-gradient(90deg, #f472b6 0%, #fb7185 100%);
+            border-bottom: 6px solid #e11d48;
+            color: white;
+        }
+        .mode-title { font-size: 24px; font-weight: bold; margin-top: 4px; }
+        .mode-desc { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+        .mode-badge {
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .mode-emoji { font-size: 48px; }
+        
+        #screen-explore {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            min-height: 0;
+        }
+        #screen-quiz {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            min-height: 0;
+        }
+        .category-tabs {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255,255,255,0.6);
+            padding: 8px;
+            border-radius: 16px;
+            gap: 8px;
+            margin-bottom: 16px;
+            border: 1px solid #fcd34d;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px 4px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .tab-active { background: #fb923c; color: white; }
+        .tab-inactive { color: #6b7280; background: transparent; }
+        .tab-emoji { font-size: 24px; }
+        #explore-grid-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        #explore-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .card-btn {
+            background: white;
+            border-radius: 24px;
+            padding: 24px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            aspect-ratio: 1;
+        }
+        .card-btn:active { transform: scale(0.95); }
+        .card-emoji { font-size: 40px; margin-bottom: 4px; }
+        .card-en { font-size: 14px; font-weight: bold; color: #374151; }
+        .card-cn {
+            font-size: 10px;
+            background: rgba(255,255,255,0.8);
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+        .card-amber { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); }
+        .card-yellow { background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%); }
+        .card-orange { background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%); }
+        .card-sky { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); }
+        .card-red { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); }
+        .card-rose { background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%); }
+        .card-purple { background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); }
+        .card-green { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); }
+        .card-blue { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
+        
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+        .btn-back {
+            background: #e5e7eb;
+            color: #374151;
+            padding: 12px 24px;
+            border-radius: 16px;
+            font-weight: bold;
+            border: none;
+        }
+        .btn-back:active { transform: scale(0.95); }
+        .tip-box {
+            font-size: 10px;
+            font-weight: bold;
+            color: #fb923c;
+            background: rgba(251,146,60,0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+        .quiz-question {
+            text-align: center;
+            padding: 16px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 24px;
+            border: 2px solid #fecaca;
+            margin-bottom: 16px;
+        }
+        .quiz-label {
+            font-size: 10px;
+            font-weight: bold;
+            color: #6b7280;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .btn-repeat {
+            width: 64px;
+            height: 64px;
+            background: #ec4899;
+            color: white;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 4px 12px rgba(236,72,153,0.4);
+            margin-bottom: 8px;
+        }
+        .btn-repeat:active { transform: scale(0.95); }
+        .quiz-cn { font-size: 20px; font-weight: bold; color: #be185d; }
+        .quiz-en { font-size: 32px; font-weight: bold; color: #e11d48; margin-top: 4px; }
+        #quiz-options {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            align-items: center;
+        }
+        .quiz-option {
+            aspect-ratio: 1;
+            border-radius: 24px;
+            border: 4px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .quiz-option:active { transform: scale(0.95); }
+        .quiz-emoji { font-size: 64px; }
+        .btn-next {
+            background: #ec4899;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 16px;
+            font-weight: bold;
+            border: none;
+            box-shadow: 0 4px 12px rgba(236,72,153,0.3);
+        }
+        .btn-next:disabled {
+            background: #f9a8d4;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .btn-next:active:not(:disabled) { transform: scale(0.95); }
+        .btn-parent {
+            background: rgba(255,255,255,0.8);
+            border: 2px solid #fca5a5;
+            color: #ea580c;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .btn-parent:active { transform: scale(0.95); }
+        
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 320px;
+            padding: 24px;
+        }
+        .btn-close {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #9ca3af;
+        }
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+        .api-section {
+            background: rgba(251,146,60,0.1);
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid #fed7aa;
+            margin-bottom: 16px;
+        }
+        .api-label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #ea580c;
+            margin-bottom: 4px;
+        }
+        .api-input {
+            width: 100%;
+            font-size: 12px;
+            padding: 8px 12px;
+            border: 1px solid #fed7aa;
+            border-radius: 12px;
+            background: white;
+        }
+        .custom-section {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 16px;
+            margin-bottom: 16px;
+        }
+        .custom-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        .custom-input {
+            width: 100%;
+            font-size: 12px;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        .custom-row { display: flex; gap: 8px; }
+        .custom-select {
+            flex: 1;
+            font-size: 12px;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+        }
+        .btn-generate {
+            flex: 2;
+            background: #fb923c;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+            border: none;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+        .btn-reset {
+            font-size: 12px;
+            color: #dc2626;
+            font-weight: bold;
+            background: none;
+            border: none;
+        }
+        .btn-save {
+            background: #1f2937;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+            border: none;
+        }
+        .gate-modal { text-align: center; }
+        .gate-emoji { font-size: 64px; margin-bottom: 8px; }
+        .gate-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        .gate-desc { font-size: 12px; color: #6b7280; margin-bottom: 16px; }
+        .gate-question {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 16px;
+        }
+        .gate-input {
+            width: 96px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 8px;
+            border: 2px solid #d1d5db;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .gate-buttons { display: flex; gap: 8px; }
+        .btn-cancel {
+            flex: 1;
+            background: #e5e7eb;
+            color: #374151;
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+            border: none;
+        }
+        .btn-verify {
+            flex: 1;
+            background: #3b82f6;
+            color: white;
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+            border: none;
+        }
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(40px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            z-index: 50;
+        }
+        #toast-box {
+            background: rgba(31,41,55,0.95);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 10px 16px;
+            border-radius: 20px;
+        }
+        .correct-animation { animation: correctPulse 0.3s ease-out; }
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:28px;">🎈</span>
+                <h1 style="font-size:20px;color:#ea580c;">Baby Playbox</h1>
+            </div>
+            <button id="parent-zone-btn" onclick="openParentGate()" class="btn-parent">🔒 家长专区</button>
+        </header>
+
+        <div id="screen-home">
+            <div class="bubble">
+                <div class="animate-bounce" style="font-size:80px;margin-bottom:16px;">🐻</div>
+                <h2 style="font-size:32px;color:#f97316;margin-bottom:8px;">Hello Baby!</h2>
+                <p style="font-size:14px;color:#6b7280;">点一点，听一听，快乐学英语</p>
+            </div>
+            <div style="width:100%;margin-bottom:32px;">
+                <button onclick="switchScreen('explore')" class="btn-mode btn-teal">
+                    <div style="text-align:left;">
+                        <span class="mode-badge">MODE 1</span>
+                        <h3 class="mode-title">Listen & Say</h3>
+                        <p class="mode-desc">自由点点看 🔊</p>
+                    </div>
+                    <span class="mode-emoji">🦁</span>
+                </button>
+                <button onclick="switchScreen('quiz')" class="btn-mode btn-pink">
+                    <div style="text-align:left;">
+                        <span class="mode-badge">MODE 2</span>
+                        <h3 class="mode-title">Where is it?</h3>
+                        <p class="mode-desc">听声音 找卡片 ❓</p>
+                    </div>
+                    <span class="mode-emoji">🍎</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-explore">
+            <div class="category-tabs">
+                <button onclick="filterCategory('animals')" id="cat-animals" class="tab-btn tab-active"><span class="tab-emoji">🐶</span>动物</button>
+                <button onclick="filterCategory('fruits')" id="cat-fruits" class="tab-btn tab-inactive"><span class="tab-emoji">🍎</span>水果</button>
+                <button onclick="filterCategory('vehicles')" id="cat-vehicles" class="tab-btn tab-inactive"><span class="tab-emoji">🚗</span>车车</button>
+            </div>
+            <div id="explore-grid-wrapper">
+                <div id="explore-grid"></div>
+            </div>
+            <div class="bottom-bar">
+                <button onclick="switchScreen('home')" class="btn-back">← 返回首页</button>
+                <div class="tip-box">💡 点击图片可以发出声音哦！</div>
+            </div>
+        </div>
+
+        <div id="screen-quiz">
+            <div class="quiz-question">
+                <h3 class="quiz-label">小助手在问：</h3>
+                <button onclick="repeatQuestion()" class="btn-repeat">🔊</button>
+                <p id="quiz-instruction-cn" class="quiz-cn">正在听题目...</p>
+                <p id="quiz-word-display" class="quiz-en"></p>
+            </div>
+            <div id="quiz-options"></div>
+            <div class="bottom-bar">
+                <button onclick="switchScreen('home')" class="btn-back">← 返回首页</button>
+                <button id="next-quiz-btn" onclick="generateNextQuiz()" class="btn-next" disabled>下一题 →</button>
+            </div>
+        </div>
+
+        <div id="parent-modal" class="modal-overlay">
+            <div class="modal-content">
+                <button onclick="closeParentZone()" class="btn-close">✕</button>
+                <h3 class="modal-title">⚙️ 家长管理专区</h3>
+                <div class="api-section">
+                    <div class="api-label">🔑 Gemini API 密钥 (选填)</div>
+                    <input type="password" id="api-key-input" placeholder="输入您的 Gemini API Key" class="api-input">
+                </div>
+                <div class="custom-section">
+                    <h4 class="custom-title">🎨 魔法AI画卡片</h4>
+                    <input type="text" id="custom-word-en" placeholder="英文单词" class="custom-input">
+                    <input type="text" id="custom-word-cn" placeholder="中文解释" class="custom-input">
+                    <input type="text" id="custom-prompt" placeholder="画面描述" class="custom-input">
+                    <div class="custom-row">
+                        <select id="custom-category" class="custom-select">
+                            <option value="animals">🐾 动物</option>
+                            <option value="fruits">🍎 水果</option>
+                            <option value="vehicles" selected>🚗 车车</option>
+                        </select>
+                        <button onclick="generateCustomCard()" class="btn-generate">✨ 开始绘制</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button onclick="resetToDefaultCards()" class="btn-reset">恢复默认卡片</button>
+                    <button onclick="saveParentSettings()" class="btn-save">保存配置</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="parent-gate-modal" class="modal-overlay">
+            <div class="modal-content gate-modal">
+                <span class="gate-emoji">🔐</span>
+                <h3 class="gate-title">安全锁：宝宝防误触</h3>
+                <p class="gate-desc">请解答这道算术题，证明你是大朋友哦：</p>
+                <div class="gate-question" id="gate-question">3 + 5 = ?</div>
+                <input type="number" id="gate-answer" class="gate-input" placeholder="答案">
+                <div class="gate-buttons">
+                    <button onclick="closeParentGate()" class="btn-cancel">取消</button>
+                    <button onclick="verifyParentGate()" class="btn-verify">验证进入</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast-container">
+            <div id="toast-box">
+                <span id="toast-icon">💡</span>
+                <span id="toast-text">提示内容</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_CARDS = [
+            { id: 'dog', category: 'animals', en: 'Dog', cn: '小狗', visual: '🐶', color: 'card-amber' },
+            { id: 'cat', category: 'animals', en: 'Cat', cn: '小猫', visual: '🐱', color: 'card-yellow' },
+            { id: 'monkey', category: 'animals', en: 'Monkey', cn: '小猴', visual: '🐵', color: 'card-orange' },
+            { id: 'duck', category: 'animals', en: 'Duck', cn: '小鸭', visual: '🦆', color: 'card-yellow' },
+            { id: 'elephant', category: 'animals', en: 'Elephant', cn: '大象', visual: '🐘', color: 'card-sky' },
+            { id: 'lion', category: 'animals', en: 'Lion', cn: '狮子', visual: '🦁', color: 'card-amber' },
+            { id: 'bear', category: 'animals', en: 'Bear', cn: '小熊', visual: '🐻', color: 'card-orange' },
+            { id: 'rabbit', category: 'animals', en: 'Rabbit', cn: '兔子', visual: '🐰', color: 'card-rose' },
+            { id: 'apple', category: 'fruits', en: 'Apple', cn: '苹果', visual: '🍎', color: 'card-red' },
+            { id: 'banana', category: 'fruits', en: 'Banana', cn: '香蕉', visual: '🍌', color: 'card-yellow' },
+            { id: 'strawberry', category: 'fruits', en: 'Strawberry', cn: '草莓', visual: '🍓', color: 'card-rose' },
+            { id: 'orange', category: 'fruits', en: 'Orange', cn: '橘子', visual: '🍊', color: 'card-orange' },
+            { id: 'grapes', category: 'fruits', en: 'Grapes', cn: '葡萄', visual: '🍇', color: 'card-purple' },
+            { id: 'watermelon', category: 'fruits', en: 'Watermelon', cn: '西瓜', visual: '🍉', color: 'card-green' },
+            { id: 'pear', category: 'fruits', en: 'Pear', cn: '梨子', visual: '🍐', color: 'card-green' },
+            { id: 'peach', category: 'fruits', en: 'Peach', cn: '桃子', visual: '🍑', color: 'card-rose' },
+            { id: 'car', category: 'vehicles', en: 'Car', cn: '小汽车', visual: '🚗', color: 'card-red' },
+            { id: 'bus', category: 'vehicles', en: 'Bus', cn: '大客车', visual: '🚌', color: 'card-yellow' },
+            { id: 'train', category: 'vehicles', en: 'Train', cn: '火车', visual: '🚂', color: 'card-green' },
+            { id: 'airplane', category: 'vehicles', en: 'Airplane', cn: '飞机', visual: '✈️', color: 'card-blue' },
+            { id: 'boat', category: 'vehicles', en: 'Boat', cn: '小船', visual: '⛵', color: 'card-blue' },
+            { id: 'fire_truck', category: 'vehicles', en: 'Fire Truck', cn: '消防车', visual: '🚒', color: 'card-red' },
+            { id: 'ambulance', category: 'vehicles', en: 'Ambulance', cn: '救护车', visual: '🚑', color: 'card-sky' },
+            { id: 'taxi', category: 'vehicles', en: 'Taxi', cn: '出租车', visual: '🚕', color: 'card-yellow' }
+        ];
+
+        let cards = [...DEFAULT_CARDS];
+        let currentCategory = 'animals';
+        let currentQuizAnswer = null;
+        let quizPool = [];
+        let gateAnswerResult = 0;
+        let apiKey = "";
+
+        window.onload = function() {
+            loadSavedSettings();
+        }
+
+        function loadSavedSettings() {
+            const savedKey = localStorage.getItem('baby_playbox_api_key');
+            if (savedKey) { apiKey = savedKey; document.getElementById('api-key-input').value = savedKey; }
+            const savedCards = localStorage.getItem('baby_playbox_cards');
+            if (savedCards) { try { cards = JSON.parse(savedCards); } catch (e) { cards = [...DEFAULT_CARDS]; } }
+        }
+
+        function saveParentSettings() {
+            apiKey = document.getElementById('api-key-input').value.trim();
+            localStorage.setItem('baby_playbox_api_key', apiKey);
+            localStorage.setItem('baby_playbox_cards', JSON.stringify(cards));
+            showToast('✅ 配置保存成功！');
+            closeParentZone();
+        }
+
+        function resetToDefaultCards() {
+            if (confirm('确定恢复默认卡片吗？')) {
+                cards = [...DEFAULT_CARDS];
+                localStorage.setItem('baby_playbox_cards', JSON.stringify(cards));
+                renderExploreGrid();
+                showToast('已恢复默认卡片');
+                closeParentZone();
+            }
+        }
+
+        function switchScreen(screenId) {
+            document.getElementById('screen-home').style.display = 'none';
+            document.getElementById('screen-explore').style.display = 'none';
+            document.getElementById('screen-quiz').style.display = 'none';
+            
+            if (screenId === 'home') {
+                document.getElementById('screen-home').style.display = 'flex';
+            } else if (screenId === 'explore') { 
+                document.getElementById('screen-explore').style.display = 'flex'; 
+                renderExploreGrid(); 
+            } else if (screenId === 'quiz') { 
+                document.getElementById('screen-quiz').style.display = 'flex'; 
+                startQuizMode(); 
+            }
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            ['animals', 'fruits', 'vehicles'].forEach(c => {
+                const btn = document.getElementById(`cat-${c}`);
+                btn.className = c === cat ? 'tab-btn tab-active' : 'tab-btn tab-inactive';
+            });
+            renderExploreGrid();
+        }
+
+        function renderExploreGrid() {
+            const grid = document.getElementById('explore-grid');
+            grid.innerHTML = '';
+            const filtered = cards.filter(c => c.category === currentCategory);
+            filtered.forEach(card => {
+                const cardEl = document.createElement('button');
+                cardEl.className = `card-btn ${card.color}`;
+                cardEl.innerHTML = `<span class="card-emoji">${card.visual}</span><span class="card-en">${card.en}</span><span class="card-cn">${card.cn}</span>`;
+                cardEl.onclick = () => { speakWord(card.en); };
+                grid.appendChild(cardEl);
+            });
+        }
+
+        function startQuizMode() {
+            quizPool = [...cards];
+            generateNextQuiz();
+        }
+
+        function generateNextQuiz() {
+            if (quizPool.length < 4) quizPool = [...cards];
+            const randIndex = Math.floor(Math.random() * quizPool.length);
+            currentQuizAnswer = quizPool.splice(randIndex, 1)[0];
+            const distractors = cards.filter(c => c.id !== currentQuizAnswer.id);
+            shuffleArray(distractors);
+            const options = [currentQuizAnswer, distractors[0], distractors[1], distractors[2]];
+            shuffleArray(options);
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            options.forEach(opt => {
+                const optEl = document.createElement('button');
+                optEl.className = `quiz-option ${opt.color}`;
+                optEl.innerHTML = `<span class="quiz-emoji">${opt.visual}</span>`;
+                optEl.onclick = () => checkQuizAnswer(opt.id, optEl);
+                optionsContainer.appendChild(optEl);
+            });
+
+            document.getElementById('next-quiz-btn').disabled = true;
+            speakQuestion(currentQuizAnswer.en, currentQuizAnswer.cn);
+        }
+
+        function repeatQuestion() { 
+            if (currentQuizAnswer) speakQuestion(currentQuizAnswer.en, currentQuizAnswer.cn); 
+        }
+
+        function speakQuestion(enWord, cnWord) {
+            document.getElementById('quiz-instruction-cn').innerText = `找一找："${cnWord}"`;
+            document.getElementById('quiz-word-display').innerText = enWord;
+            speakText(`Can you find the ${enWord}?`);
+        }
+
+        function checkQuizAnswer(selectedId, element) {
+            if (selectedId === currentQuizAnswer.id) {
+                confettiEffect();
+                element.classList.add('correct-animation');
+                speakText("Great job!");
+                document.getElementById('next-quiz-btn').disabled = false;
+            } else {
+                element.style.opacity = '0.3';
+                speakText("Try again!");
+            }
+        }
+
+        function confettiEffect() {
+            const colors = ['#fbbf24', '#f97316', '#ef4444', '#ec4899', '#8b5cf6', '#06b6d4', '#10b981'];
+            for (let i = 0; i < 50; i++) {
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.left = x + 'px';
+                confetti.style.top = y + 'px';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.borderRadius = '50%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.opacity = '1';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.zIndex = '100';
+                document.body.appendChild(confetti);
+                setTimeout(() => {
+                    confetti.style.opacity = '0';
+                    confetti.style.transform = `translateY(${100 + Math.random() * 100}px)`;
+                    confetti.style.transition = 'all 1s ease-out';
+                    setTimeout(() => confetti.remove(), 1000);
+                }, 10);
+            }
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85;
+                utterance.pitch = 1.2;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakWord(word) { speakText(word); }
+
+        function openParentGate() {
+            const a = Math.floor(Math.random() * 5) + 3;
+            const b = Math.floor(Math.random() * 5) + 2;
+            gateAnswerResult = a + b;
+            document.getElementById('gate-question').innerText = `${a} + ${b} = ?`;
+            document.getElementById('gate-answer').value = '';
+            document.getElementById('parent-gate-modal').style.display = 'flex';
+        }
+
+        function closeParentGate() { document.getElementById('parent-gate-modal').style.display = 'none'; }
+
+        function verifyParentGate() {
+            const val = parseInt(document.getElementById('gate-answer').value);
+            if (val === gateAnswerResult) { closeParentGate(); openParentZone(); }
+            else showToast('❌ 答错啦！');
+        }
+
+        function openParentZone() { document.getElementById('parent-modal').style.display = 'flex'; }
+        function closeParentZone() { document.getElementById('parent-modal').style.display = 'none'; }
+
+        async function generateCustomCard() {
+            const en = document.getElementById('custom-word-en').value.trim();
+            const cn = document.getElementById('custom-word-cn').value.trim();
+            const prompt = document.getElementById('custom-prompt').value.trim();
+            const category = document.getElementById('custom-category').value;
+            if (!en || !cn || !prompt) { showToast('📝 请填写完整信息'); return; }
+            
+            const colors = ['card-rose', 'card-sky', 'card-amber', 'card-green'];
+            cards.unshift({ id: `custom_${Date.now()}`, category, en: en.charAt(0).toUpperCase() + en.slice(1), cn, visual: '🎨', color: colors[Math.floor(Math.random() * colors.length)] });
+            showToast('🎨 已添加新卡片！');
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showToast(text) {
+            const container = document.getElementById('toast-container');
+            document.getElementById('toast-text').innerText = text;
+            container.style.opacity = '1';
+            container.style.transform = 'translateX(-50%) translateY(0)';
+            setTimeout(() => {
+                container.style.opacity = '0';
+                container.style.transform = 'translateX(-50%) translateY(40px)';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

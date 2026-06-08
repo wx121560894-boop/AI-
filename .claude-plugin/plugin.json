@@ -1,0 +1,21 @@
+{
+  "name": "team-design-system",
+  "version": "1.0.0",
+  "description": "喵喵设计团队配置包：含设计规范、组件模板、代码审查规则",
+  "skills": [
+    "设计稿还原"
+  ],
+  "agents": [
+    "code-reviewer",
+    "test-runner"
+  ],
+  "hooks": [
+    "pre-tool-use.sh",
+    "post-tool-use.sh"
+  ],
+  "rules": [
+    "architecture.rules",
+    "naming.rules",
+    "workflow.rules"
+  ]
+}

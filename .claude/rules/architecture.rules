@@ -1,0 +1,25 @@
+# 架构规范
+
+## 分层架构
+```
+视图层 (Pages/Components)
+    ↓ 调用
+业务层 (Hooks/Services)
+    ↓ 调用
+数据层 (API/Store)
+```
+
+## 组件分层
+- **基础组件**：对 antd 的二次封装，放在 `components/base/`
+- **业务组件**：跨页面复用的业务逻辑组件，放在 `components/business/`
+- **页面组件**：单个页面专有组件，放在对应 page 目录下
+
+## 状态管理
+- 局部状态：React useState / useReducer
+- 跨组件共享：Zustand
+- 服务端数据：React Query（缓存策略）
+
+## 路由设计
+- 基于 React Router v6
+- 路由配置集中在 `router/index.tsx`
+- 懒加载使用 `React.lazy()` + `Suspense`

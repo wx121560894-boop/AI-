@@ -1,0 +1,22 @@
+# 命名规范
+
+## 文件命名
+| 类型 | 规范 | 示例 |
+|------|------|------|
+| React 组件 | PascalCase | `UserProfile.tsx` |
+| 自定义 Hook | camelCase，use 前缀 | `useUserData.ts` |
+| 工具函数 | camelCase | `formatDate.ts` |
+| 类型定义 | PascalCase | `UserTypes.ts` |
+| 样式文件 | 与组件同名 | `UserProfile.module.css` |
+| 常量文件 | UPPER_SNAKE | `API_CONSTANTS.ts` |
+
+## 变量命名
+- 布尔值：is/has/can/should 前缀（`isLoading`, `hasError`）
+- 事件处理：handle 前缀（`handleClick`, `handleSubmit`）
+- 回调 Props：on 前缀（`onClick`, `onChange`）
+
+## CSS Class 命名
+- 使用 kebab-case
+- 组件根元素用组件名：`.user-profile`
+- 子元素用双下划线：`.user-profile__avatar`
+- 修饰符用双横线：`.user-profile--disabled`

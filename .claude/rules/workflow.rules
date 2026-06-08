@@ -1,0 +1,28 @@
+# 工作流规范
+
+## Git 分支策略
+- `main`：生产环境分支，只接受 merge
+- `develop`：开发主分支
+- `feature/*`：功能开发分支
+- `fix/*`：Bug 修复分支
+
+## 提交信息规范
+```
+<type>(<scope>): <subject>
+
+type 类型：
+  feat     - 新功能
+  fix      - Bug 修复
+  style    - 样式调整
+  refactor - 代码重构
+  docs     - 文档更新
+  chore    - 构建/工具配置
+
+示例：feat(login): 添加短信验证码登录
+```
+
+## Code Review 流程
+1. 开发者提交 PR
+2. 至少 1 位同事 Review
+3. Review 通过后由开发者自行合并
+4. 删除已合并的功能分支
